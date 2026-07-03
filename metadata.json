@@ -1,0 +1,6 @@
+{
+  "name": "Caption Me",
+  "description": "An intelligent visual workspace that generates stunning, custom-tailored social media captions and analytical metadata from uploaded photographs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
