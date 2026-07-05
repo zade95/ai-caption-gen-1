@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously } from "firebase/auth";
 import { auth } from "../firebase";
 import { Lock, Mail, Sparkles, User, HelpCircle } from "lucide-react";
+import { UserProfile } from "../types";
 
 interface AuthScreenProps {
   onSuccess: () => void;
+  onLocalGuest: (guestUser: UserProfile) => void;
 }
 
-export default function AuthScreen({ onSuccess }: AuthScreenProps) {
+export default function AuthScreen({ onSuccess, onLocalGuest }: AuthScreenProps) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,8 +51,16 @@ export default function AuthScreen({ onSuccess }: AuthScreenProps) {
       await signInAnonymously(auth);
       onSuccess();
     } catch (err: any) {
-      console.error(err);
-      setError("Failed to initialize guest session: " + (err?.message || String(err)));
+      console.warn("Firebase Anonymous Auth restricted, activating high-fidelity Sandbox mode:", err);
+      
+      const localGuest: UserProfile = {
+        email: null,
+        uid: "local_guest",
+        isAnonymous: true,
+        displayName: "Instant Guest"
+      };
+      
+      onLocalGuest(localGuest);
     } finally {
       setLoading(false);
     }

@@ -95,17 +95,17 @@ export default function GalleryView({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 md:p-10 bg-slate-50 dark:bg-[#0e0e0e] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="flex-1 overflow-y-auto p-6 md:p-10 bg-lum-bg text-lum-text transition-colors duration-300">
       <div className="max-w-6xl mx-auto space-y-10">
         
         {/* Header section with filters */}
         <section className="space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-950 dark:text-white font-sans">
+              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-lum-text font-sans">
                 Saved Gallery
               </h1>
-              <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 mt-2 max-w-xl">
+              <p className="text-xs md:text-sm text-lum-muted mt-2 max-w-xl leading-relaxed">
                 A clean, secure archive of your AI-generated intelligence. Revisit, copy, or refine your best captions.
               </p>
             </div>
@@ -116,10 +116,10 @@ export default function GalleryView({
                 <button
                   key={opt}
                   onClick={() => setSelectedFilter(opt)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer ${
                     selectedFilter === opt
-                      ? "bg-slate-900 dark:bg-blue-600 border-transparent text-white shadow-sm"
-                      : "bg-white dark:bg-[#1c1b1b] border-slate-200 dark:border-[#424656]/20 text-slate-600 dark:text-[#c3c6d8] hover:bg-slate-100 dark:hover:bg-slate-900"
+                      ? "bg-lum-primary border-transparent text-white shadow-sm"
+                      : "bg-lum-surface border-lum-border text-lum-muted hover:bg-lum-surface-high hover:text-lum-text"
                   }`}
                 >
                   {opt}
@@ -129,8 +129,8 @@ export default function GalleryView({
           </div>
 
           {/* Search Box */}
-          <div className="relative rounded-xl border border-slate-200 dark:border-[#424656]/40 bg-white dark:bg-[#1c1b1b] overflow-hidden shadow-sm transition-all">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+          <div className="relative rounded-xl border border-lum-border bg-lum-surface overflow-hidden shadow-sm transition-all">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lum-muted">
               <Search className="w-4 h-4" />
             </span>
             <input
@@ -138,7 +138,7 @@ export default function GalleryView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search captions, vibes, or dates..."
-              className="w-full bg-transparent border-none py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:ring-0 text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="w-full bg-transparent border-none py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:ring-0 text-lum-text placeholder:text-lum-muted"
             />
           </div>
         </section>
@@ -150,37 +150,38 @@ export default function GalleryView({
           {filteredCaptions.map((item) => (
             <article 
               key={item.id}
-              className="group border border-slate-200 dark:border-[#e1e2ec]/20 bg-white dark:bg-[#121212] rounded-xl p-6 shadow-sm flex flex-col justify-between hover:border-slate-300 dark:hover:border-blue-600 hover:shadow-md transition-all duration-300 min-h-[220px]"
+              className="group border border-lum-border bg-lum-surface rounded-xl p-6 shadow-sm flex flex-col justify-between hover:border-lum-primary hover:shadow-md transition-all duration-300 min-h-[220px]"
             >
               <div>
                 <div className="flex justify-between items-start mb-5">
-                  <span className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-[#c5c6d0]">
+                  <span className="px-2.5 py-1 rounded bg-lum-surface-high border border-lum-border text-[9px] uppercase tracking-wider font-bold text-lum-text">
                     {item.style}
                   </span>
                   {item.imageBase64 && (
-                    <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 shrink-0">
+                    <div className="w-10 h-10 rounded-lg overflow-hidden border border-lum-border shrink-0 shadow-inner">
                       <img 
                         src={item.imageBase64} 
                         alt="Caption source" 
-                        className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300"
+                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+                        referrerPolicy="no-referrer"
                       />
                     </div>
                   )}
                 </div>
 
-                <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed italic font-sans break-words select-all">
+                <p className="text-sm text-lum-text leading-relaxed italic font-sans font-medium break-words select-all">
                   "{item.caption}"
                 </p>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800/60 flex justify-between items-center">
-                <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+              <div className="mt-8 pt-4 border-t border-lum-border flex justify-between items-center">
+                <span className="font-mono text-[9px] text-lum-muted font-bold tracking-wide">
                   {formatDate(item.createdAt)}
                 </span>
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleCopy(item.id, item.caption)}
-                    className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all"
+                    className="p-1.5 rounded-lg bg-lum-surface border border-lum-border hover:bg-lum-surface-high text-lum-muted hover:text-lum-primary transition-all cursor-pointer"
                     title="Copy Caption"
                   >
                     {copiedId === item.id ? (
@@ -192,7 +193,7 @@ export default function GalleryView({
                   <button
                     onClick={() => handleDelete(item.id)}
                     disabled={deletingId === item.id}
-                    className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-400 hover:text-red-500 transition-all"
+                    className="p-1.5 rounded-lg bg-lum-surface border border-lum-border hover:bg-lum-surface-high text-lum-muted hover:text-rose-500 transition-all cursor-pointer"
                     title="Delete Caption"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -205,57 +206,57 @@ export default function GalleryView({
           {/* Create More / Add New Button */}
           <button
             onClick={onNavigateToWorkshop}
-            className="border-2 border-dashed border-slate-300 dark:border-[#424656]/50 rounded-xl flex flex-col items-center justify-center p-6 text-slate-400 dark:text-slate-500 hover:border-blue-600 hover:text-blue-600 dark:hover:border-[#0f62fe] dark:hover:text-[#b4c5ff] bg-slate-50/50 dark:bg-transparent transition-all group min-h-[220px]"
+            className="border-2 border-dashed border-lum-border rounded-xl flex flex-col items-center justify-center p-6 text-lum-muted hover:border-lum-primary hover:text-lum-primary bg-lum-surface/40 hover:bg-lum-surface/80 transition-all group min-h-[220px] cursor-pointer"
           >
-            <PlusCircle className="w-10 h-10 mb-3 group-hover:scale-110 transition-transform duration-300" />
-            <span className="font-semibold text-sm">Generate More</span>
+            <PlusCircle className="w-9 h-9 mb-3 group-hover:scale-105 transition-transform duration-300 text-lum-primary/60 group-hover:text-lum-primary" />
+            <span className="font-bold text-xs uppercase tracking-wider">Generate More</span>
           </button>
         </section>
 
         {/* Empty state fallback */}
         {filteredCaptions.length === 0 && (
-          <div className="text-center p-12 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-            <AlertCircle className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <div className="text-center p-12 border border-dashed border-lum-border rounded-xl bg-lum-surface">
+            <AlertCircle className="w-10 h-10 text-lum-muted mx-auto mb-3" />
+            <h3 className="text-sm font-bold text-lum-text uppercase tracking-wide">
               No matching captions found
             </h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-lum-muted mt-1 max-w-md mx-auto leading-relaxed">
               Try modifying your search filter or generate some new captions inside the Workshop.
             </p>
           </div>
         )}
 
         {/* Stats Summary Panel */}
-        <section className="p-8 rounded-2xl bg-slate-100 dark:bg-[#1c1b1b] border border-slate-200 dark:border-[#353534] grid grid-cols-2 md:grid-cols-4 gap-6 transition-all">
+        <section className="p-8 rounded-2xl bg-lum-surface border border-lum-border grid grid-cols-2 md:grid-cols-4 gap-6 transition-all shadow-sm">
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+            <p className="text-[10px] font-bold text-lum-muted uppercase tracking-widest">
               Total Captions
             </p>
-            <p className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-mono">
+            <p className="text-3xl font-light text-lum-text font-mono">
               {analytics.total}
             </p>
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+            <p className="text-[10px] font-bold text-lum-muted uppercase tracking-widest">
               Top Vibe
             </p>
-            <p className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+            <p className="text-2xl font-black text-lum-text uppercase tracking-tight">
               {analytics.topVibe}
             </p>
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+            <p className="text-[10px] font-bold text-lum-muted uppercase tracking-widest">
               Weekly Growth
             </p>
-            <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 font-mono">
+            <p className="text-3xl font-bold text-lum-primary font-mono">
               {analytics.growth}
             </p>
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+            <p className="text-[10px] font-bold text-lum-muted uppercase tracking-widest">
               AI Accuracy
             </p>
-            <p className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-mono">
+            <p className="text-3xl font-light text-lum-text font-mono">
               {analytics.accuracy}
             </p>
           </div>

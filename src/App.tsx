@@ -8,7 +8,7 @@ import WorkshopView from "./components/WorkshopView";
 import GalleryView from "./components/GalleryView";
 import LabView from "./components/LabView";
 import { SavedCaption, BrandSliders, UserProfile, GenerationResult } from "./types";
-import { Sparkles, Sun, Moon, LogOut, LayoutGrid, Award, ShieldAlert, Cpu } from "lucide-react";
+import { Sparkles, Sun, Moon, LogOut, LayoutGrid, Award, ShieldAlert, Cpu, Camera } from "lucide-react";
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -46,6 +46,15 @@ export default function App() {
 
   // Listen to Auth State
   useEffect(() => {
+    const isLocalGuestActive = localStorage.getItem("caption_me_local_guest_active") === "true";
+    if (isLocalGuestActive) {
+      const cached = localStorage.getItem("caption_me_local_guest");
+      if (cached) {
+        setUser(JSON.parse(cached));
+        setAuthLoading(false);
+      }
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser({
@@ -54,8 +63,13 @@ export default function App() {
           isAnonymous: currentUser.isAnonymous,
           displayName: currentUser.displayName || undefined
         });
+        localStorage.removeItem("caption_me_local_guest_active");
+        localStorage.removeItem("caption_me_local_guest");
       } else {
-        setUser(null);
+        const stillGuest = localStorage.getItem("caption_me_local_guest_active") === "true";
+        if (!stillGuest) {
+          setUser(null);
+        }
       }
       setAuthLoading(false);
     });
@@ -105,11 +119,13 @@ export default function App() {
     const loadCaptions = async () => {
       setCaptionsLoading(true);
       
-      // 1. If offline, load directly from local storage cache
-      if (!isOnline) {
+      // 1. If offline or guest session, load directly from local storage cache
+      if (!isOnline || user.uid === "local_guest") {
         const localCache = localStorage.getItem(`caption_me_cache_${user.uid}`);
         if (localCache) {
           setSavedCaptions(JSON.parse(localCache));
+        } else {
+          setSavedCaptions([]);
         }
         setCaptionsLoading(false);
         return;
@@ -162,10 +178,15 @@ export default function App() {
   // Handle Log Out
   const handleSignOut = async () => {
     try {
+      localStorage.removeItem("caption_me_local_guest_active");
+      localStorage.removeItem("caption_me_local_guest");
       await signOut(auth);
       setUser(null);
     } catch (err) {
       console.error("Sign out failed:", err);
+      localStorage.removeItem("caption_me_local_guest_active");
+      localStorage.removeItem("caption_me_local_guest");
+      setUser(null);
     }
   };
 
@@ -190,8 +211,8 @@ export default function App() {
       imageBase64: imageBase64 // store low res preview
     };
 
-    // 1. If offline, save locally
-    if (!isOnline) {
+    // 1. If offline or guest session, save locally
+    if (!isOnline || user.uid === "local_guest") {
       const offlineId = "offline_" + Math.random().toString(36).substr(2, 9);
       const updatedList = [{ id: offlineId, ...newCaption }, ...savedCaptions];
       setSavedCaptions(updatedList);
@@ -226,7 +247,7 @@ export default function App() {
     setSavedCaptions(updatedList);
     localStorage.setItem(`caption_me_cache_${user.uid}`, JSON.stringify(updatedList));
 
-    if (!isOnline || id.startsWith("offline_")) {
+    if (!isOnline || id.startsWith("offline_") || user.uid === "local_guest") {
       // Local deletion complete
       return;
     }
@@ -260,34 +281,40 @@ export default function App() {
     );
   }
 
+  const handleLocalGuestLogin = (guestUser: UserProfile) => {
+    localStorage.setItem("caption_me_local_guest_active", "true");
+    localStorage.setItem("caption_me_local_guest", JSON.stringify(guestUser));
+    setUser(guestUser);
+  };
+
   if (!user) {
-    return <AuthScreen onSuccess={() => {}} />;
+    return <AuthScreen onSuccess={() => {}} onLocalGuest={handleLocalGuestLogin} />;
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0e0e0e] text-slate-900 dark:text-[#e5e2e1] flex flex-col font-sans transition-colors duration-300">
+    <div className="min-h-screen bg-lum-bg text-lum-text flex flex-col font-sans transition-colors duration-300">
       
       {/* Top Header Shell */}
-      <header className="fixed top-0 left-0 right-0 h-16 z-50 glass-panel border-b border-slate-200 dark:border-[#424656]/30 px-6 md:px-10 flex justify-between items-center transition-all duration-300">
+      <header className="fixed top-0 left-0 right-0 h-16 z-50 bg-lum-surface/85 backdrop-blur-md border-b border-lum-border px-6 md:px-10 flex justify-between items-center transition-all duration-300">
         
-        {/* Brand Logo */}
+        {/* Brand Logo with a camera lens layout */}
         <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => { setActiveTab("Workshop"); setActivePreset("recent"); }}>
-          <span className="w-8 h-8 bg-blue-600 dark:bg-[#0f62fe] rounded-lg flex items-center justify-center text-white font-bold select-none shadow-md shadow-blue-500/10">
-            <LayoutGrid className="w-4 h-4" />
+          <span className="w-8 h-8 bg-lum-primary rounded-lg flex items-center justify-center text-white font-bold select-none shadow-md shadow-lum-primary/20">
+            <Camera className="w-4 h-4" />
           </span>
-          <span className="font-bold text-lg tracking-tight text-slate-950 dark:text-white font-sans">
+          <span className="font-extrabold text-base tracking-tight text-lum-text font-sans uppercase">
             Caption Me
           </span>
         </div>
 
         {/* Center navigation tabs */}
-        <nav className="hidden md:flex gap-8 items-center h-full text-xs font-semibold tracking-wide uppercase">
+        <nav className="hidden md:flex gap-8 items-center h-full text-xs font-bold tracking-wider uppercase">
           <button
             onClick={() => { setActiveTab("Workshop"); setActivePreset("recent"); }}
             className={`h-full border-b-2 px-1 transition-all flex items-center ${
               activeTab === "Workshop"
-                ? "border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 font-bold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                ? "border-lum-primary text-lum-primary font-black"
+                : "border-transparent text-lum-muted hover:text-lum-text"
             }`}
           >
             Workshop
@@ -296,8 +323,8 @@ export default function App() {
             onClick={() => setActiveTab("Gallery")}
             className={`h-full border-b-2 px-1 transition-all flex items-center ${
               activeTab === "Gallery"
-                ? "border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 font-bold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                ? "border-lum-primary text-lum-primary font-black"
+                : "border-transparent text-lum-muted hover:text-lum-text"
             }`}
           >
             Gallery
@@ -306,8 +333,8 @@ export default function App() {
             onClick={() => setActiveTab("Lab")}
             className={`h-full border-b-2 px-1 transition-all flex items-center ${
               activeTab === "Lab"
-                ? "border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 font-bold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                ? "border-lum-primary text-lum-primary font-black"
+                : "border-transparent text-lum-muted hover:text-lum-text"
             }`}
           >
             Lab
@@ -317,10 +344,10 @@ export default function App() {
         {/* Right side controls */}
         <div className="flex items-center gap-4">
           
-          {/* Dark Mode Switch */}
+          {/* Dark/Light Mode Switch with custom theme variables */}
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-[#424656]/30 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-[#b4c5ff] transition-all"
+            className="p-2 rounded-lg bg-lum-surface border border-lum-border text-lum-muted hover:text-lum-primary transition-all"
             title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -329,7 +356,7 @@ export default function App() {
           {/* User profile identifier / tab switcher */}
           <button 
             onClick={() => setActiveTab("Lab")}
-            className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hidden sm:inline-block px-1"
+            className="text-xs font-bold uppercase tracking-wider text-lum-muted hover:text-lum-text hidden sm:inline-block px-1"
           >
             Profile
           </button>
@@ -337,7 +364,7 @@ export default function App() {
           {/* Sign Out Button */}
           <button
             onClick={handleSignOut}
-            className="hidden sm:flex bg-slate-100 dark:bg-[#1c1b1b] text-slate-700 dark:text-[#e5e2e1] hover:bg-slate-200 dark:hover:bg-[#2a2a2a] border border-slate-200 dark:border-[#424656]/30 px-4 py-2 rounded-lg text-xs font-semibold transition-all items-center gap-1.5"
+            className="hidden sm:flex bg-lum-surface text-lum-text hover:bg-lum-surface-high border border-lum-border px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all items-center gap-1.5"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>

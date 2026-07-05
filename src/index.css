@@ -3,6 +3,45 @@
 @theme {
   --font-sans: "IBM Plex Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-lum-bg: var(--lum-bg);
+  --color-lum-surface: var(--lum-surface);
+  --color-lum-surface-card: var(--lum-surface-card);
+  --color-lum-surface-high: var(--lum-surface-high);
+  --color-lum-border: var(--lum-border);
+  --color-lum-text: var(--lum-text);
+  --color-lum-muted: var(--lum-muted);
+  --color-lum-primary: var(--lum-primary);
+  --color-lum-primary-container: var(--lum-primary-container);
+  --color-lum-on-primary: var(--lum-on-primary);
+}
+
+@variant dark (&:where(.dark, .dark *));
+
+:root {
+  --lum-bg: #faf8ff;
+  --lum-surface: #ffffff;
+  --lum-surface-card: #ffffff;
+  --lum-surface-high: #f1f3ff;
+  --lum-border: rgba(15, 98, 254, 0.1);
+  --lum-text: #1e293b;
+  --lum-muted: #64748b;
+  --lum-primary: #0f62fe;
+  --lum-primary-container: #eaedff;
+  --lum-on-primary: #ffffff;
+}
+
+:root.dark {
+  --lum-bg: #0e0e0e;
+  --lum-surface: #131313;
+  --lum-surface-card: #1c1b1b;
+  --lum-surface-high: #2a2a2a;
+  --lum-border: #424656;
+  --lum-text: #e5e2e1;
+  --lum-muted: #c3c6d8;
+  --lum-primary: #0f62fe;
+  --lum-primary-container: #201f1f;
+  --lum-on-primary: #faf1ff;
 }
 
 /* Custom design system utilities */
@@ -14,8 +53,8 @@
 
 .dark .glass-panel {
   backdrop-filter: blur(12px);
-  background: rgba(20, 20, 20, 0.75);
-  border: 1px solid rgba(15, 98, 254, 0.2);
+  background: rgba(19, 19, 19, 0.8);
+  border: 1px solid rgba(66, 70, 86, 0.4);
 }
 
 @keyframes scan {

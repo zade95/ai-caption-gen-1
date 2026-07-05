@@ -23,11 +23,11 @@ export default function Sidebar({
   ];
 
   return (
-    <aside className="w-64 h-full bg-slate-50 dark:bg-[#131313] border-r border-slate-200 dark:border-[#424656]/30 flex flex-col p-6 z-20 transition-all duration-300">
+    <aside className="w-64 h-full bg-lum-surface border-r border-lum-border flex flex-col p-6 z-20 transition-all duration-300">
       
       {/* Network Status banner */}
-      <div className="mb-6 flex items-center justify-between p-2 rounded bg-slate-100 dark:bg-[#1c1b1b] border border-slate-200 dark:border-[#353534]">
-        <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+      <div className="mb-6 flex items-center justify-between p-2 rounded bg-lum-surface-high border border-lum-border">
+        <span className="text-[10px] uppercase font-bold tracking-wider text-lum-muted">
           Engine Mode
         </span>
         <div className="flex items-center gap-1">
@@ -46,10 +46,10 @@ export default function Sidebar({
       </div>
 
       <div className="mb-6 px-1">
-        <span className="font-sans text-[11px] font-bold text-slate-400 dark:text-[#c3c6d8]/50 uppercase tracking-widest block mb-1">
+        <span className="font-sans text-[11px] font-bold text-lum-muted uppercase tracking-widest block mb-1">
           PRESETS
         </span>
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-200 font-sans">
+        <h2 className="text-sm font-semibold text-lum-text font-sans">
           Style History
         </h2>
       </div>
@@ -62,16 +62,16 @@ export default function Sidebar({
             <button
               key={preset.id}
               onClick={() => setActivePreset(preset.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 relative group text-left ${
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-200 relative group text-left ${
                 isActive
-                  ? "bg-slate-200/60 dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-blue-500/20 font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1c1b1b] hover:text-slate-900 dark:hover:text-slate-200"
+                  ? "bg-lum-primary/5 text-lum-primary border border-lum-primary/20 font-bold"
+                  : "text-lum-muted hover:bg-lum-surface-high hover:text-lum-text"
               }`}
             >
               {isActive && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-blue-600 dark:bg-blue-400 rounded-r-full" />
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-lum-primary rounded-r-full" />
               )}
-              <Icon className={`w-4 h-4 ${isActive ? "text-blue-600 dark:text-blue-400" : "text-slate-400 group-hover:text-slate-500 dark:group-hover:text-slate-300"}`} />
+              <Icon className={`w-4 h-4 ${isActive ? "text-lum-primary" : "text-lum-muted group-hover:text-lum-text"}`} />
               <span className="truncate">{preset.label}</span>
             </button>
           );
@@ -80,7 +80,7 @@ export default function Sidebar({
 
       <button
         onClick={onNewVibeClick}
-        className="mt-auto border border-slate-300 dark:border-[#424656] text-slate-600 dark:text-slate-400 w-full py-2.5 rounded-lg flex items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-[#1c1b1b] hover:text-slate-900 dark:hover:text-slate-200 transition-all text-xs font-semibold uppercase tracking-wider"
+        className="mt-auto border border-lum-border text-lum-text w-full py-2.5 rounded-lg flex items-center justify-center gap-2 bg-lum-surface hover:bg-lum-surface-high hover:text-lum-text transition-all text-xs font-bold uppercase tracking-wider shadow-sm"
       >
         <Plus className="w-4 h-4" />
         <span>New Vibe</span>
